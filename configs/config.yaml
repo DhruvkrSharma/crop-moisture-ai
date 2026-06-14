@@ -1,0 +1,69 @@
+# ============================================================
+# Crop Type & Moisture Analysis - Configuration
+# ============================================================
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  sample_dir: "data/sample"
+  image_size: 224
+  num_bands: 4  # RGB + NIR (B4, B3, B2, B8)
+  include_swir: false  # set true to add SWIR band for NDMI
+  train_split: 0.8
+  val_split: 0.2
+  num_workers: 4
+
+model:
+  backbone: "resnet50"  # resnet50, efficientnet_b0, resnet18
+  pretrained: true
+  num_classes: 13  # crop classes
+  freeze_backbone: false  # freeze initial layers for transfer learning
+  dropout: 0.3
+
+training:
+  epochs: 20
+  batch_size: 16
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  loss_alpha: 0.5  # weight for moisture regression loss
+  early_stop_patience: 5
+  use_amp: true  # mixed precision training
+  scheduler: "reduce_on_plateau"  # cosine, reduce_on_plateau, step
+  scheduler_patience: 3
+  scheduler_factor: 0.5
+
+inference:
+  model_path: "models/best_model.pth"
+  confidence_threshold: 0.5
+
+crop_classes:
+  0: "Wheat"
+  1: "Rice"
+  2: "Maize"
+  3: "Sugarcane"
+  4: "Cotton"
+  5: "Soybean"
+  6: "Mustard"
+  7: "Potato"
+  8: "Groundnut"
+  9: "Barley"
+  10: "Millet"
+  11: "Pulses"
+  12: "Other"
+
+moisture_categories:
+  low:
+    min: 0.0
+    max: 0.3
+    label: "Low Moisture"
+    color: "#FF6B6B"
+  medium:
+    min: 0.3
+    max: 0.6
+    label: "Medium Moisture"
+    color: "#FFD93D"
+  high:
+    min: 0.6
+    max: 1.0
+    label: "High Moisture"
+    color: "#6BCB77"
